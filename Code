@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diciembre contigo ❤️</title>
+<style>
+*{box-sizing:border-box}ody{margin:0;min-height:100vh;color:#fff4e9;font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at top,#70344d,#261522 60%,#130e18)}
+main{max-width:950px;margin:auto;padding:35px 16px;text-align:center;position:relative;z-index:1}
+.heart{font-size:38px;color:#ffb8ce;animation:pulse 2s infinite;user-select:none;cursor:default;touch-action:manipulation}
+@keyframes pulse{50%{transform:scale(1.12)}}h1{font-size:clamp(34px,8vw,58px);font-weight:normal;color:#f3d09a;margin:12px 0}
+.intro{line-height:1.8;color:#f6dbe6}.counter{display:inline-block;margin:20px;padding:12px 22px;border:1px solid #d5ad79;border-radius:30px;color:#f3d09a}
+.calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.door{min-height:125px;padding:12px 5px;border-radius:17px;border:1px solid #e1bb84;color:#fff4e9;background:linear-gradient(145deg,#a34461,#58263e);font-family:inherit;cursor:pointer;box-shadow:0 6px 16px #0003;transition:.2s}
+.door:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}.door.locked{background:linear-gradient(145deg,#403747,#24202b);border-color:#67596c;color:#c4b8c6;cursor:not-allowed}.door-icon{display:block;font-size:28px;margin-bottom:8px}.door-status{display:block;font-size:11px;margin-top:5px;opacity:.8}
+.footer{margin:35px 0 15px;color:#e6b8c8;line-height:1.8}.snow{position:fixed;top:-30px;pointer-events:none;z-index:0;color:white;animation:snowfall linear infinite}@keyframes snowfall{to{transform:translateY(110vh) rotate(180deg)}}
+.modal{display:none;position:fixed;inset:0;padding:16px;background:#080510e8;z-index:5;align-items:center;justify-content:center}.modal.visible{display:flex}.card{width:min(490px,100%);max-height:90vh;overflow-y:auto;padding:24px;border-radius:22px;border:1px solid #f0c98b;background:linear-gradient(145deg,#783149,#35192e);box-shadow:0 0 45px #e6a8c322}.card h2{color:#f0c98b;font-weight:normal}.modal-image{display:none;width:100%;max-height:350px;object-fit:contain;border-radius:12px;margin:15px 0}.modal-image.show{display:block}.message{white-space:pre-line;line-height:1.9;font-size:17px;text-align:left}.close{margin-top:20px;border:0;border-radius:30px;padding:12px 24px;background:#f0c98b;color:#492236;cursor:pointer;font-family:inherit}
+@media(max-width:650px){main{padding:25px 12px}.calendar{grid-template-columns:repeat(3,1fr);gap:9px}.door{min-height:105px}}
+</style>
+</head>
+<body>
+<main>
+<div class="heart" id="secretHeart" title="♥">♥</div>
+<h1>Diciembre contigo</h1>
+<p class="intro">31 días, 31 pequeños recuerdos.<br>He preparado algo para ti. Abre una ventanita cada día ❤️</p>
+<div class="counter" id="counter"></div>
+<div class="calendar" id="calendar"></div>
+<div class="footer">Hecho con mucho cariño para Andrea ♥<br>31 pequeños detalles de nuestra historia.</div>
+</main>
+<div class="modal" id="modal"><div class="card"><div style="font-size:34px">💌</div><h2 id="modal-title"></h2><img id="modal-image" class="modal-image" alt="Nuestro recuerdo"><div id="modal-text" class="message"></div><button class="close" onclick="closeGift()">Cerrar ♥</button></div></div>
+<script>
+const YEAR=2026;
+// Accesos de prueba. No son seguridad real: el código queda visible en el archivo público.
+const DESKTOP_CODE="Diciembre31!";
+const MOBILE_CODE="Andrea31❤️";
+let adminMode=false;
+const gifts=[
+{title:"Día 1 · Un pequeño comienzo ❤️",text:"Andrea, quería empezar este calendario diciéndote algo que a veces, aunque lo sienta muchísimo, no sé explicar del todo bien. Me hace muy feliz tenerte en mi vida, compartir mis días contigo, hablar contigo, reírnos, hacer planes y guardar tantos recuerdos que poco a poco se han convertido en nuestros.\n\nHe preparado esto porque quería que durante estos días tuvieses algo diferente, algo que fuese abriendo poquito a poco y que te recordase lo especial que eres para mí. Cada día hay un pequeño detalle, pero detrás de todos ellos hay lo mismo: las ganas de verte feliz, de seguir compartiendo cosas contigo y de recordarte lo muchísimo que te quiero.\n\nAsí que esta es la primera ventanita de muchas. Espero que te guste todo lo que he preparado y que cada día te saque, aunque sea, una pequeña sonrisa. ❤️",image:""},
+{title:"Día 2 · Una foto nuestra",text:"Qué bonito es tener fotos contigo y poder volver a momentos que me hacen tan feliz. Y qué bonito pensar que todavía nos quedan muchísimas por hacer.",image:"dia-2.jpg"},
+{title:"Día 3 · Otro recuerdo",text:"No sé qué tiene esta foto, pero cada vez que la veo me recuerda lo feliz que me hace tenerte en mi vida. Ojalá pudiera guardar todos nuestros momentos así de cerca.",image:"dia-3.jpg"},
+{title:"Día 4 · Tu sonrisa",text:"Mi parte favorita de muchos de mis días es compartirlos contigo. Da igual el plan, el lugar o lo que hagamos, contigo todo tiene algo diferente.",image:"dia-4.jpg"},
+{title:"Día 5 · Un recuerdo bonito",text:"Quiero que algún día tengamos tantísimas fotos que no sepamos ni por dónde empezar a recordar. Y que al verlas nos demos cuenta de todo lo bonito que hemos vivido.",image:"dia-5.jpg"},
+{title:"Día 6 · Lo que me haces sentir",text:"Me encanta esa tranquilidad que siento cuando estoy contigo, esa sensación de estar a gusto y de que no necesito nada más en ese momento.",image:"dia-6.jpg"},
+{title:"Día 7 · Nuestras tonterías",text:"Ojalá nunca nos falten las tonterías, las risas, las conversaciones sin sentido y esos momentos que solo nosotros entendemos.",image:"dia-7.jpg"},
+{title:"Día 8 · Una pequeña confesión",text:"A veces no sé cómo explicarte todo lo que me haces sentir, pero sí sé que tenerte cerca es de las cosas más bonitas que me han pasado.",image:"dia-8.jpg"},
+{title:"Día 9 · Una foto especial",text:"Si pudiera volver a vivir algunos momentos, elegiría muchos de los que he compartido contigo. No porque sean perfectos, sino porque son nuestros.",image:"dia-9.jpg"},
+{title:"Día 10 · Un plan contigo",text:"Me gusta pensar que estamos creando una historia llena de pequeños recuerdos, de esos que quizá ahora parecen normales pero que algún día nos encantará recordar.",image:"dia-10.jpg"},
+{title:"Día 11 · Otro de nuestros momentos",text:"Qué suerte poder tener una persona con la que compartir tantas cosas y a la que contarle hasta lo más pequeño de mi día.",image:"dia-11.jpg"},
+{title:"Día 12 · Lo que admiro de ti",text:"Admiro muchas cosas de ti, tu forma de ser, tus detalles, tu manera de hacer que algunos momentos sean especiales. Me encanta que seas tú.",image:"dia-12.jpg"},
+{title:"Día 13 · Un día cualquiera",text:"No necesito que todos nuestros días sean especiales, porque hasta un día normal contigo puede convertirse en un recuerdo que me encante.",image:"dia-13.jpg"},
+{title:"Día 14 · Volvería a elegirte",text:"Si volviese al principio y supiese todo lo bonito que iba a vivir contigo, volvería a querer conocerte, volvería a hablarte y volvería a elegirte.",image:"dia-14.jpg"},
+{title:"Día 15 · Una foto que me encanta",text:"Qué bonito es tener una foto y acordarme no solo de cómo estábamos, sino de lo que sentía estando a tu lado.",image:"dia-15.jpg"},
+{title:"Día 16 · Una pequeña pista 🎁",text:"Tengo una cosita preparada para ti y me hace muchísima ilusión que llegue el momento de dártela. No es solo el regalo, también son las ganas que tengo de verte y compartirlo contigo.",image:"regalo-16.jpg"},
+{title:"Día 17 · Mi lugar favorito",text:"Mi lugar favorito no tiene por qué ser un sitio concreto. Muchas veces es simplemente estar contigo, disfrutando de cualquier momento.",image:"dia-17.jpg"},
+{title:"Día 18 · Queda poquito",text:"Ya hemos llegado a la mitad de nuestro calendario. Todavía quedan días, recuerdos y algunas sorpresas que espero que te gusten muchísimo.",image:"dia-18.jpg"},
+{title:"Día 19 · Una foto más",text:"Cada vez que miro una foto nuestra, me entran ganas de volver a verte, de pasar otro día contigo y de seguir haciendo recuerdos que sean solo nuestros.",image:"dia-19.jpg"},
+{title:"Día 20 · Qué bonito coincidir",text:"Entre tantas personas, qué bonito que nos encontrásemos nosotros. Qué bonito que empezásemos a conocernos y que hoy tenga tantas cosas que agradecer por tenerte.",image:"dia-20.jpg"},
+{title:"Día 21 · Otro recuerdo nuestro",text:"Me encanta nuestra historia, no porque todo tenga que ser perfecto, sino porque cada día vamos sumando momentos, aprendiendo, compartiendo y queriéndonos.",image:"dia-21.jpg"},
+{title:"Día 22 · Seis meses ❤️",text:"Hoy me paro a pensar que hace seis meses empezó algo que ahora es tan importante para mí. Seis meses de conocernos, de compartir momentos, de reírnos, de hablar, de tener recuerdos que ya forman parte de nosotros. Me hace muchísima ilusión todo lo que hemos vivido en este tiempo y, sobre todo, todo lo que todavía nos queda. Gracias por estos seis meses, Andrea. No sabes lo feliz que me hace tenerte en mi vida.",image:""},
+{title:"Día 23 · Cuando empezamos a hablar",text:"Hoy me acuerdo de aquel día en el que empezamos a hablar. Quién me iba a decir que una conversación que comenzó como cualquier otra iba a convertirse en algo tan importante para mí. Me alegro muchísimo de haber coincidido contigo, de haberte conocido poquito a poco y de que aquella conversación fuese el comienzo de nuestra historia. Si pudiera volver a aquel día, volvería a contestarte una y mil veces.",image:""},
+{title:"Día 24 · Feliz Navidad 🎄",text:"Feliz Navidad, Andrea. ❤️ Ojalá hoy tengas un día precioso, lleno de ilusión, cariño y momentos que te hagan feliz. Yo quería aprovechar este día para recordarte que uno de los regalos más bonitos que me ha dado este año ha sido tenerte en mi vida. Y también me acuerdo de aquel 24 de julio, cuando te acompañé al gimnasio, un día que guardo con cariño porque fue otro ratito contigo que se convirtió en recuerdo. Te quiero muchísimo y espero que esta Navidad sea una de tantas que podamos compartir.",image:""},
+{title:"Día 25 · Un pensamiento para ti",text:"Aunque se acabe la Navidad, no se acaba ni un poquito de todo el cariño que te tengo. Quiero que te acuerdes de lo importante que eres para mí también en los días más normales.",image:""},
+{title:"Día 26 · Nosotros",text:"Me encanta mirar nuestras fotos y darme cuenta de todos los momentos bonitos que hemos ido creando. Ojalá nos queden muchísimos más.",image:"dia-26.jpg"},
+{title:"Día 27 · Algo te espera 🎁",text:"¿Ves esto? Pues sí, es para ti. Lo tengo preparado con muchísima ilusión y estoy deseando que llegue el momento de dártelo. Ya queda un poquito menos para que sea tuyo.",image:"regalo-27.jpg"},
+{title:"Día 28 · Nuestro primer beso",text:"Hoy toca recordar nuestro primer beso. Un momento de nuestra historia que siempre voy a guardar de una manera especial. Me encanta pensar en aquel día, en cómo empezó todo y en lo que hemos ido construyendo desde entonces. Qué bonito tener ese recuerdo contigo y qué bonito que nuestra historia siga sumando momentos que algún día recordaremos con la misma ilusión.",image:"primer-beso.jpg"},
+{title:"Día 29 · Otra sorpresa",text:"Otra pequeña sorpresa para ti. Ojalá cuando la veas te acuerdes de que detrás de cada detalle hay alguien que piensa en ti, que se acuerda de ti y que tiene muchísimas ganas de verte.",image:"regalo-29.jpg"},
+{title:"Día 30 · Todo lo que nos queda",text:"Se termina el año, pero no las ganas de seguir haciendo cosas contigo. Nos quedan fotos que hacer, lugares a los que ir, tardes que pasar juntos, conversaciones, risas y muchísimos recuerdos que todavía no existen.",image:"dia-30.jpg"},
+{title:"Día 31 · Nuestro último regalo ❤️",text:"Andrea, llegamos al último día de este calendario y quería terminarlo diciéndote algo que no cabe en una foto ni en una pequeña frase. Gracias por estos meses, por cada momento que hemos compartido, por las risas, por las conversaciones, por tu voz, por tu cariño y por todo lo que haces que sea tan bonito tenerte en mi vida. Me hace mucha ilusión pensar en todo lo que hemos vivido y en todo lo que todavía nos queda por vivir. Ojalá el año que viene nos regale muchísimos más momentos juntos, más fotos, más abrazos, más planes y más recuerdos que algún día podamos mirar y decir qué bonito fue aquello. Te quiero muchísimo. Feliz último día del año y feliz comienzo de todo lo que nos queda. ❤️",image:""}
+];
+function getUnlockedDay(){if(adminMode)return 31;const now=new Date();if(now.getFullYear()<YEAR||(now.getFullYear()===YEAR&&now.getMonth()<11))return 0;if(now.getFullYear()===YEAR&&now.getMonth()===11)return now.getDate();return 31;}
+function updateCounter(){const now=new Date(),el=document.getElementById("counter");if(adminMode){el.textContent="🛠️ Modo de pruebas activado · 31 días abiertos";}else if(now.getFullYear()<YEAR||(now.getFullYear()===YEAR&&now.getMonth()<11)){el.textContent="🎄 La magia comienza el 1 de diciembre";}else if(now.getFullYear()===YEAR&&now.getMonth()===11){el.textContent=`🎁 Día ${now.getDate()} de diciembre`;}else{el.textContent="❤️ Nuestro diciembre para recordar";}}
+function createCalendar(){const cal=document.getElementById("calendar");cal.innerHTML="";const unlocked=getUnlockedDay();gifts.forEach((gift,index)=>{const day=index+1,isOpen=day<=unlocked,btn=document.createElement("button");btn.className="door"+(isOpen?"":" locked");btn.disabled=!isOpen;btn.innerHTML=`<span class="door-icon">${isOpen?"🎁":"🔒"}</span><span>Día ${day}</span><span class="door-status">${isOpen?"Abrir":"Cerrado"}</span>`;if(isOpen)btn.onclick=()=>openGift(day);cal.appendChild(btn);});}
+function openGift(day){const gift=gifts[day-1];document.getElementById("modal-title").textContent=gift.title;document.getElementById("modal-text").textContent=gift.text;const img=document.getElementById("modal-image");if(gift.image&&gift.image.trim()!==""){img.src=gift.image;img.classList.add("show");}else{img.removeAttribute("src");img.classList.remove("show");}document.getElementById("modal").classList.add("visible");}
+function closeGift(){document.getElementById("modal").classList.remove("visible");}
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeGift();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGift();});
+// Secret desktop shortcut: Ctrl+Shift+M
+function toggleAdminPrompt(expectedCode,promptText){if(adminMode){adminMode=false;updateCounter();createCalendar();alert("Modo normal activado 🔒");return;}const entered=prompt(promptText);if(entered===expectedCode){adminMode=true;updateCounter();createCalendar();alert("Modo de pruebas activado: los 31 días están abiertos ❤️");}else if(entered!==null){alert("Código incorrecto 🔒");}}
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="m"){e.preventDefault();toggleAdminPrompt(DESKTOP_CODE,"Introduce el código de ordenador:");}});
+// Secret mobile access: five quick taps on the header heart
+let heartTaps=0,heartTapTimer=null;document.getElementById("secretHeart").addEventListener("click",()=>{heartTaps++;clearTimeout(heartTapTimer);heartTapTimer=setTimeout(()=>heartTaps=0,1500);if(heartTaps>=5){heartTaps=0;toggleAdminPrompt(MOBILE_CODE,"Introduce el código de móvil:");}});
+// Snow effect
+for(let i=0;i<32;i++){const f=document.createElement("div");f.className="snow";f.textContent=Math.random()>.5?"❄":"•";f.style.left=Math.random()*100+"vw";f.style.fontSize=(8+Math.random()*14)+"px";f.style.opacity=.2+Math.random()*.7;f.style.animationDuration=(6+Math.random()*12)+"s";f.style.animationDelay=(-Math.random()*15)+"s";document.body.appendChild(f);}
+updateCounter();createCalendar();
+</script>
+</body>
+</html>
